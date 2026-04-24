@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jimmy Drip Recipe v3</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#EF9F27">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drip Recipe">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;padding:16px;font-size:15px;}
+.page{display:none;}.page.active{display:block;}
+.nav{display:flex;gap:6px;margin-bottom:16px;}
+.nav-btn{flex:1;padding:10px 0;border-radius:14px;border:1.5px solid #ccc;cursor:pointer;font-size:13px;font-weight:600;color:#888;background:white;text-align:center;}
+.nav-btn.ar{background:#FEF3E2;border-color:#EF9F27;color:#633806;}
+.nav-btn.ag{background:#EEEDFE;border-color:#7F77DD;color:#26215C;}
+.nav-btn.ab{background:#E1F5EE;border-color:#1D9E75;color:#085041;}
+.tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.tab{padding:9px 18px;border-radius:22px;border:1.5px solid #ccc;cursor:pointer;font-size:14px;font-weight:500;color:#888;background:white;}
+.tab.t-neo{background:#eee;border-color:#999;color:#222;}
+.tab.t-alpha{background:#EEEDFE;border-color:#7F77DD;color:#26215C;}
+.tab.t-hot{background:#FEF3E2;border-color:#EF9F27;color:#633806;}
+.tab.t-ice{background:#E6F1FB;border-color:#378ADD;color:#042C53;}
+.tab.t-dose{font-size:15px;padding:9px 20px;}
+.tab.t-dose.active{background:#eee;border-color:#999;color:#222;}
+.info-cards{display:flex;gap:6px;margin-bottom:10px;}
+.ic{flex:1;background:white;border-radius:12px;padding:10px 6px;text-align:center;}
+.ic-val{font-size:17px;font-weight:600;}
+.ic-lbl{font-size:11px;color:#888;margin-top:3px;}
+.scale-note{background:white;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13px;color:#666;line-height:1.7;border-left:3px solid #ddd;}
+.grind-card{border-radius:12px;padding:11px 14px;margin-bottom:10px;display:flex;}
+.gcol{flex:1;}
+.gcol:first-child{padding-right:10px;border-right:1px solid rgba(0,0,0,.1);}
+.gcol:last-child{padding-left:14px;}
+.gc-lbl{font-size:11px;color:#888;margin-bottom:4px;font-weight:500;}
+.gc-val{font-size:15px;font-weight:700;color:#222;}
+.steps{background:white;border-radius:14px;overflow:hidden;margin-bottom:10px;}
+.step{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-bottom:1px solid #f0f0ec;}
+.step:last-child{border-bottom:none;}
+.step-left{min-width:58px;flex-shrink:0;}
+.step-time{font-size:12px;font-weight:600;color:#888;line-height:1.4;white-space:pre-line;}
+.step-dot{width:9px;height:9px;border-radius:50%;margin-top:7px;margin-left:2px;}
+.step-right{flex:1;}
+.step-action{font-size:15px;line-height:1.4;}
+.scale-box{display:inline-block;background:#111;border-radius:7px;padding:3px 12px;margin-top:5px;font-size:18px;font-weight:700;letter-spacing:.5px;font-family:monospace;}
+.step-sub{font-size:12px;color:#999;margin-top:4px;}
+.total-bar{border-radius:12px;padding:13px 14px;font-size:14px;font-weight:600;line-height:1.6;}
+.bean-card{background:white;border-radius:14px;margin-bottom:10px;overflow:hidden;}
+.bean-head{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;}
+.bean-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.bean-info{flex:1;min-width:0;}
+.bean-name{font-size:14px;font-weight:600;line-height:1.4;}
+.bean-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.btag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;}
+.bean-right{text-align:right;flex-shrink:0;margin-left:8px;}
+.encore-num{font-size:20px;font-weight:700;}
+.encore-lbl{font-size:11px;color:#bbb;margin-top:1px;}
+.encore-mic{font-size:11px;color:#ccc;margin-top:2px;}
+.temp-badges{display:flex;flex-direction:column;gap:3px;margin-top:7px;align-items:flex-end;}
+.tbadge{display:flex;align-items:center;gap:5px;}
+.tbadge-lbl{font-size:10px;color:#bbb;}
+.tbadge-val{font-size:12px;font-weight:600;padding:2px 8px;border-radius:8px;}
+.chevron{font-size:16px;color:#ccc;margin-left:4px;flex-shrink:0;transition:transform .2s;}
+.chevron.open{transform:rotate(180deg);}
+.bean-body{display:none;padding:0 14px 14px;border-top:1px solid #f0f0ec;}
+.bean-body.open{display:block;}
+.gcomp-row{display:flex;margin:12px 0 10px;}
+.gcomp{flex:1;}
+.gcomp:first-child{padding-right:10px;border-right:1px solid #eee;}
+.gcomp:last-child{padding-left:14px;}
+.gcomp-lbl{font-size:11px;color:#888;margin-bottom:3px;font-weight:500;}
+.gcomp-val{font-size:16px;font-weight:700;color:#222;}
+.gcomp-sub{font-size:11px;color:#ccc;margin-top:2px;}
+.temp-detail{background:#f5f5f0;border-radius:10px;padding:11px 13px;margin-bottom:10px;}
+.temp-lbl{font-size:11px;color:#888;font-weight:500;margin-bottom:8px;}
+.temp-boxes{display:flex;gap:8px;margin-bottom:8px;}
+.temp-box{flex:1;border-radius:9px;padding:9px 12px;text-align:center;}
+.temp-box-lbl{font-size:11px;margin-bottom:3px;}
+.temp-box-val{font-size:18px;font-weight:700;}
+.temp-note-txt{font-size:12px;color:#888;line-height:1.6;}
+.aging-box{background:#f5f5f0;border-radius:10px;padding:11px 13px;margin-bottom:10px;}
+.aging-title{font-size:11px;color:#888;font-weight:500;margin-bottom:8px;}
+.aging-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #eee;}
+.aging-row:last-child{border-bottom:none;}
+.aging-week{font-size:12px;color:#666;min-width:70px;flex-shrink:0;}
+.aging-bar-wrap{flex:1;margin:0 10px;}
+.aging-bar{height:6px;border-radius:3px;background:#EF9F27;}
+.aging-val{font-size:13px;font-weight:700;color:#222;min-width:40px;text-align:right;}
+.aging-note{font-size:11px;color:#aaa;margin-left:6px;}
+.jimmy-badge{font-size:10px;background:#FEF3E2;color:#EF9F27;border-radius:5px;padding:1px 5px;margin-left:4px;font-weight:600;}
+.bean-reason{font-size:13px;color:#555;line-height:1.7;margin-bottom:8px;}
+.adj-note{background:#f5f5f0;border-radius:8px;padding:9px 11px;font-size:13px;color:#555;line-height:1.6;}
+.guide-section{background:white;border-radius:14px;padding:16px;margin-bottom:12px;}
+.guide-title{font-size:15px;font-weight:700;margin-bottom:4px;color:#1a1a1a;}
+.guide-sub{font-size:12px;color:#888;margin-bottom:14px;}
+.guide-block{background:#f5f5f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.guide-block-title{font-size:13px;font-weight:600;color:#222;margin-bottom:8px;}
+.pattern-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.pattern-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.pattern-text{flex:1;font-size:13px;color:#444;line-height:1.6;}
+.pattern-text strong{color:#1a1a1a;}
+.sci-card{border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.sci-card-title{font-size:13px;font-weight:700;margin-bottom:6px;}
+.sci-card-body{font-size:13px;color:#555;line-height:1.7;}
+.sci-card-source{font-size:11px;color:#aaa;margin-top:6px;}
+.week-row{display:flex;padding:7px 0;border-bottom:1px solid #eee;}
+.week-row:last-child{border-bottom:none;}
+.week-label{min-width:70px;font-weight:600;color:#222;font-size:13px;}
+.week-desc{color:#555;font-size:13px;}
+.page-title{font-size:18px;font-weight:600;margin-bottom:2px;}
+.page-sub{font-size:13px;color:#888;margin-bottom:14px;}
+</style>
+</head>
+<body>
+
+<div style="font-size:22px;font-weight:700;margin-bottom:2px;">Jimmy Drip Recipe <span style="font-size:13px;font-weight:500;color:#aaa;vertical-align:middle;">v3</span></div>
+<div style="font-size:13px;color:#aaa;margin-bottom:16px;">Neo &amp; Alpha Switch 레시피북</div>
+
+<div class="nav">
+  <button class="nav-btn ar" onclick="showPage('recipe',this)">☕ 레시피</button>
+  <button class="nav-btn" onclick="showPage('grind',this)">원두 분쇄도</button>
+  <button class="nav-btn" onclick="showPage('storage',this)">보관 가이드</button>
+</div>
+
+<!-- 레시피 -->
+<div class="page active" id="page-recipe">
+  <div class="tab-row">
+    <button class="tab t-neo" onclick="setDripper('neo',this)">Neo</button>
+    <button class="tab" onclick="setDripper('alpha',this)">Alpha</button>
+    <button class="tab t-hot" onclick="setMode('hot',this)">HOT</button>
+    <button class="tab" onclick="setMode('ice',this)">ICE</button>
+  </div>
+  <div class="tab-row" id="dose-row">
+    <button class="tab t-dose" onclick="setDose('10',this)">10g</button>
+    <button class="tab t-dose active" onclick="setDose('15',this)">15g</button>
+    <button class="tab t-dose" onclick="setDose('20',this)">20g</button>
+    <button class="tab t-dose" onclick="setDose('30',this)">30g</button>
+  </div>
+  <div id="recipe-area"></div>
+</div>
+
+<!-- 원두 분쇄도 -->
+<div class="page" id="page-grind">
+  <div class="page-title">원두별 엔코 블랙 분쇄도</div>
+  <div class="page-sub">탭해서 에이징별 조정 &middot; 물온도 상세 보기</div>
+  <div id="bean-list"></div>
+</div>
+
+<!-- 보관 가이드 -->
+<div class="page" id="page-storage">
+  <div class="page-title">보관 &amp; 에이징 가이드</div>
+  <div class="page-sub">Jimmy 보관 패턴 + 과학 근거</div>
+
+  <div class="guide-section">
+    <div class="guide-title">Jimmy의 냉동 보관 패턴</div>
+    <div class="guide-sub">원두 종류 &middot; 구매량별 냉동 타이밍</div>
+
+    <div class="guide-block">
+      <div class="guide-block-title">라이트 로스트 &mdash; 대량 구매</div>
+      <div class="pattern-row">
+        <div class="pattern-icon">&#128230;</div>
+        <div class="pattern-text"><strong>한 팩 빼고 나머지</strong> &rarr; 디게싱 완료 후 테스트 &rarr; 바로 or 2일 내 냉동<br><span style="color:#aaa;font-size:12px;">그라인딩: 신선 세팅 그대로 (1~2주차 기준)</span></div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <div class="guide-block-title">라이트 로스트 &mdash; 소량 구매</div>
+      <div class="pattern-row">
+        <div class="pattern-icon">&#9878;</div>
+        <div class="pattern-text"><strong>디게싱 후 반은 실온 소비 / 반은 냉동</strong><br><span style="color:#aaa;font-size:12px;">냉동분: 신선 세팅 그대로 / 실온분: 주차 지나면서 조여가기</span></div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <div class="guide-block-title">미디엄 이상 (블렌드류)</div>
+      <div class="pattern-row">
+        <div class="pattern-icon">&#9749;</div>
+        <div class="pattern-text"><strong>기름 돌기 시작하면 냉동</strong><br><span style="color:#aaa;font-size:12px;">그라인딩: 그 시점 세팅 유지 or 1 더 곱게</span></div>
+      </div>
+      <div class="pattern-row">
+        <div class="pattern-icon">&#10004;</div>
+        <div class="pattern-text"><strong>커피빌런 블렌드</strong> &mdash; 구매 후 2주반 지나고 냉동<br><span style="color:#aaa;font-size:12px;">냉동 시점 이미 에이징 반영 &rarr; 25~27 기준으로 시작</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-section">
+    <div class="guide-title">그라인딩 과학 근거</div>
+    <div class="guide-sub">논문 &amp; 실험 기반 정리</div>
+
+    <div class="sci-card" style="background:#E6F1FB;border-left:3px solid #378ADD;">
+      <div class="sci-card-title" style="color:#042C53;">냉동 원두 &mdash; 세팅 유지가 정답</div>
+      <div class="sci-card-body">냉동 원두는 같은 그라인더 세팅에서 상온 대비 입자 균일도가 약 30% 향상돼요. 냉동 상태에서 원두가 더 균일하게 부서지면서 미분(fines)이 줄고, 입자가 살짝 작아지는 효과도 있어요. 세팅을 바꾸지 않아도 더 균일하고 깔끔한 추출이 돼요.<br><br><strong>결론: 냉동 시점 기준 세팅 유지. 추출 시간 빨라지면 1~2 굵게만 보정.</strong></div>
+      <div class="sci-card-source">Nature Scientific Reports &mdash; Uman et al. (2016) / bean temperature &amp; grinding</div>
+    </div>
+
+    <div class="sci-card" style="background:#FEF3E2;border-left:3px solid #EF9F27;">
+      <div class="sci-card-title" style="color:#633806;">상온 에이징 &mdash; 시간 지날수록 곱게</div>
+      <div class="sci-card-body">원두가 에이징되면 CO2가 빠져나가면서 물이 커피 베드를 통과하는 속도가 빨라져요. 라이트 로스트는 이 현상이 뚜렷해서 2~3주 지나면 유속이 눈에 띄게 빨라지고 추출 시간이 짧아져요. 남아있는 향미 성분을 최대한 뽑으려면 분쇄도를 곱게 조여 표면적을 늘려야 해요.<br><br><strong>결론: 1~2주마다 1~2클릭씩 곱게 조여가기. 단, 날아간 향은 되살릴 수 없음.</strong></div>
+      <div class="sci-card-source">Home-barista / Highlander Coffee aging compensation research</div>
+    </div>
+
+    <div class="sci-card" style="background:#EEEDFE;border-left:3px solid #7F77DD;">
+      <div class="sci-card-title" style="color:#26215C;">ICE 레시피 &mdash; HOT보다 2클릭 곱게</div>
+      <div class="sci-card-body">Hario Switch 아이스 레시피는 1:10 비율로 물이 절반 수준이에요. 물이 적은 만큼 추출 효율이 떨어지기 때문에 분쇄도를 곱게 해서 표면적을 늘려 보정해요. HOT 대비 엔코 기준 2클릭 곱게가 현재 레시피 기준값이에요.<br><br><strong>결론: ICE는 HOT 세팅에서 무조건 2 곱게 시작.</strong></div>
+      <div class="sci-card-source">Kaldi's Coffee Hario Switch Ice Recipe / 1:10 ratio extraction science</div>
+    </div>
+  </div>
+
+  <div class="guide-section">
+    <div class="guide-title">상온 보관 &mdash; 주차별 조정 원칙</div>
+    <div class="guide-sub">라이트 로스트 기준 (원두별 상세는 원두 분쇄도 탭 참고)</div>
+    <div class="guide-block">
+      <div class="week-row"><span class="week-label">1~2주</span><span class="week-desc">기준 세팅 그대로. CO2 충분, 향미 피크</span></div>
+      <div class="week-row"><span class="week-label">2~3주</span><span class="week-desc">1~2 곱게 조정. 유속 빨라지기 시작</span></div>
+      <div class="week-row"><span class="week-label">3~4주</span><span class="week-desc">추가로 1~2 더 곱게. 플로럴·과일향 감소 시작</span></div>
+      <div class="week-row"><span class="week-label">한 달+</span><span class="week-desc">최대한 곱게 유지. 남은 향미 극대화</span></div>
+    </div>
+    <div style="font-size:12px;color:#aaa;line-height:1.7;padding:0 2px;">
+      * 미디엄 이상은 라이트보다 변화 느려서 1주 더 여유있게 조정해도 됨<br>
+      * 로부스타는 에이징 영향이 달라서 별도 확인 필요
+    </div>
+  </div>
+</div>
+
+<script>
+var S={dripper:'neo',mode:'hot',dose:'15'};
+
+var beans=[
+  {name:'콜롬비아 레세르바 럼배럴 에이지드',dot:'#EF9F27',
+   tags:[{t:'라이트',bg:'#FEF3E2',fg:'#633806'},{t:'럼배럴',bg:'#FAEEDA',fg:'#412402'}],
+   encore:'23~25',mic:'770~850\u03bcm',영상:'23~25',구매처:'25~27',
+   실온:'92\u00b0C',냉동:'95~96\u00b0C',
+   tempNote:'럼배럴 에이징 = 오일감 있어 냉동 시 온도 충분히 올려야 향 발현',
+   aging:[
+     {week:'1~2주',val:'23~25',bar:100,note:'기준 세팅'},
+     {week:'2~3주',val:'22~24',bar:78,note:'1 곱게'},
+     {week:'3~4주',val:'21~23',bar:56,note:'2 곱게'},
+     {week:'한달+',val:'20~22',bar:36,note:'최대 곱게'}
+   ],
+   reason:'콜롬비아 라이트 = 밀도 높고 단단 → 곱게 가도 무방. 럼배럴 에이징으로 오일·수분 침투해서 표준보다 살짝 굵게.',
+   adj:'쓴맛 나면 +1~2 / 신맛·밍밍하면 -1~2'},
+
+  {name:'베트남 소울 파인로부스타 로컬 이스트 퍼먼테이션 내추럴',dot:'#E24B4A',
+   tags:[{t:'라이트',bg:'#FEF3E2',fg:'#633806'},{t:'로부스타',bg:'#FCEBEB',fg:'#501313'},{t:'내추럴',bg:'#FBEAF0',fg:'#4B1528'}],
+   encore:'29~32',mic:'940~1010\u03bcm',영상:'29~32',구매처:'31~33',
+   실온:'88~89\u00b0C',냉동:'91~92\u00b0C',
+   tempNote:'로부스타 = 쓴맛 성분 많아 낮은 온도 필수. 냉동이어도 90도 이상은 주의',
+   aging:[
+     {week:'1~2주',val:'29~32',bar:100,note:'기준 세팅'},
+     {week:'2~4주',val:'28~31',bar:78,note:'1 곱게'},
+     {week:'한달+',val:'27~30',bar:56,note:'로부스타 변화 느림'}
+   ],
+   reason:'로부스타 = 세포 구조 개방적 → 쉽게 과추출. 내추럴+이스트 퍼먼테이션으로 구조 더 부드러워짐. 에이징 속도 아라비카보다 느림.',
+   adj:'텁텁·쓴맛 강하면 +2 / 밍밍하면 -2. 일단 굵게 시작 권장'},
+
+  {name:'콜롬비아 핀카 라 로마 XO 럼배럴 에이지드 워시드',dot:'#EF9F27',
+   tags:[{t:'라이트',bg:'#FEF3E2',fg:'#633806'},{t:'워시드',bg:'#E6F1FB',fg:'#042C53'},{t:'럼배럴',bg:'#FAEEDA',fg:'#412402'}],
+   encore:'22~24',mic:'740~820\u03bcm',영상:'22~24',구매처:'24~26',
+   실온:'92~93\u00b0C',냉동:'95~96\u00b0C',
+   tempNote:'워시드 라이트 = 높은 온도로 단단한 구조 열어줘야 함. 냉동 시 95도 이상 추천',
+   aging:[
+     {week:'1~2주',val:'22~24',bar:100,note:'기준 세팅'},
+     {week:'2~3주',val:'21~23',bar:78,note:'1 곱게'},
+     {week:'3~4주',val:'20~22',bar:56,note:'2 곱게'},
+     {week:'한달+',val:'19~21',bar:36,note:'최대 곱게'}
+   ],
+   reason:'워시드 = 가장 단단한 구조 → 가장 곱게 가능. 럼배럴 에이징 있지만 워시드 특성이 지배적.',
+   adj:'이 목록 중 가장 곱게 가능. 추출 시간 맞으면 22도 OK'},
+
+  {name:'에티오피아 벤치마지 게이샤 내추럴',dot:'#639922',
+   tags:[{t:'미디엄라이트',bg:'#EAF3DE',fg:'#27500A'},{t:'내추럴',bg:'#FBEAF0',fg:'#4B1528'}],
+   encore:'29~32',mic:'940~1010\u03bcm',영상:'29~32',구매처:'30~33',
+   실온:'90~91\u00b0C',냉동:'93~94\u00b0C',
+   tempNote:'게이샤 플로럴 노트 = 고온에 민감. 냉동이어도 95도 넘기지 않도록',
+   aging:[
+     {week:'1~2주',val:'28~30',bar:100,note:'기준 세팅',jimmy:true},
+     {week:'3주',val:'26~27',bar:75,note:'맛있는 포인트',jimmy:true},
+     {week:'3~4주',val:'25~27',bar:60,note:''},
+     {week:'한달+',val:'25~26',bar:45,note:'26클릭 최적 확인',jimmy:true}
+   ],
+   reason:'에티오피아 = 추출 늘어짐 (직접 경험). 내추럴 = 다공성 높아 물 빠르게 통과. 게이샤는 과추출 시 플로럴 노트 뭉개짐.',
+   adj:'총 추출 4분 넘기면 +1~2. 게이샤 과추출 확인이 특히 중요'},
+
+  {name:'커피빌런 블렌드 (과테말라·콜롬비아·에티오피아 워시드)',dot:'#1D9E75',
+   tags:[{t:'미디엄',bg:'#E1F5EE',fg:'#085041'},{t:'워시드블렌드',bg:'#E6F1FB',fg:'#042C53'}],
+   encore:'26~28',mic:'860~920\u03bcm',영상:'26~28',구매처:'27~29',
+   실온:'90\u00b0C',냉동:'93\u00b0C',
+   tempNote:'미디엄 블렌드 = 표준 온도 범위. 냉동 시 3도 올리면 충분',
+   aging:[
+     {week:'1~2주',val:'26~28',bar:100,note:'기준 세팅'},
+     {week:'2~3주',val:'25~27',bar:78,note:'1 곱게'},
+     {week:'2.5주 냉동',val:'25~27',bar:78,note:'Jimmy 냉동 시점',jimmy:true},
+     {week:'한달+',val:'24~26',bar:55,note:'미디엄 변화 느림'}
+   ],
+   reason:'전부 워시드 = 균일한 추출. 미디엄 로스트 = 세포 구조 약간 개방. 900마이크론 기준과 가장 가까운 원두. 구매 후 2주반 실온 후 냉동.',
+   adj:'27 고정하고 ±1 조정 권장. 가장 무난한 세팅'},
+
+  {name:'디카페인 콜롬비아 윌라 마운틴워터',dot:'#888',
+   tags:[{t:'미디엄',bg:'#E1F5EE',fg:'#085041'},{t:'디카페인',bg:'#eee',fg:'#666'}],
+   encore:'31~34',mic:'1010~1070\u03bcm',영상:'31~34',구매처:'32~35',
+   실온:'87~88\u00b0C',냉동:'90~91\u00b0C',
+   tempNote:'디카페인 = 세포 구조 약해 저온 필수. 고온이면 쓴맛·탁한 맛 확 올라옴',
+   aging:[
+     {week:'1~2주',val:'31~34',bar:100,note:'기준 세팅'},
+     {week:'2~3주',val:'30~33',bar:78,note:'1 곱게'},
+     {week:'한달+',val:'29~32',bar:55,note:'디카페인 변화 느림'}
+   ],
+   reason:'마운틴워터 공정 = 세포 구조가 크게 약해짐. 미디엄 로스트까지 더해져 다공성 매우 높음.',
+   adj:'7개 중 가장 굵게. 31부터 시작해서 추출 시간 보며 올리기'},
+
+  {name:'콜롬비아 엘 엔칸토 아지버번 내추럴',dot:'#EF9F27',
+   tags:[{t:'라이트',bg:'#FEF3E2',fg:'#633806'},{t:'내추럴',bg:'#FBEAF0',fg:'#4B1528'}],
+   encore:'25~27',mic:'850~920\u03bcm',영상:'25~27',구매처:'27~29',
+   실온:'91~92\u00b0C',냉동:'94~95\u00b0C',
+   tempNote:'아지버번 단맛·초코바나나 = 91도 전후가 가장 잘 살아남. 냉동 시 94도 추천',
+   aging:[
+     {week:'1~2주',val:'25~27',bar:100,note:'기준 세팅'},
+     {week:'2~3주',val:'24~26',bar:78,note:'1 곱게'},
+     {week:'3~4주',val:'23~25',bar:56,note:'단맛 살리려면 빠르게'},
+     {week:'한달+',val:'22~24',bar:36,note:''}
+   ],
+   reason:'콜롬비아 = 곱게 가도 무방 (직접 경험). 내추럴 = 다공성 추가 → 워시드보다 굵게. 아지버번 단맛·과일향은 과추출 시 사라짐.',
+   adj:'단맛·과일향 살리려면 26 유지 / 바디감 원하면 25'}
+];
+
+function renderBeans(){
+  var html='';
+  for(var i=0;i<beans.length;i++){
+    var b=beans[i];
+    var tags='';
+    for(var j=0;j<b.tags.length;j++){
+      tags+='<span class="btag" style="background:'+b.tags[j].bg+';color:'+b.tags[j].fg+'">'+b.tags[j].t+'</span>';
+    }
+    var agingRows='';
+    for(var k=0;k<b.aging.length;k++){
+      var a=b.aging[k];
+      var jb=a.jimmy?'<span class="jimmy-badge">Jimmy</span>':'';
+      agingRows+='<div class="aging-row">'
+        +'<span class="aging-week">'+a.week+'</span>'
+        +'<div class="aging-bar-wrap"><div class="aging-bar" style="width:'+a.bar+'%"></div></div>'
+        +'<span class="aging-val">'+a.val+'</span>'
+        +(a.note?'<span class="aging-note">'+a.note+'</span>':'')+jb
+        +'</div>';
+    }
+    html+='<div class="bean-card">'
+      +'<div class="bean-head" onclick="toggleBean('+i+')">'
+      +'<div class="bean-dot" style="background:'+b.dot+'"></div>'
+      +'<div class="bean-info"><div class="bean-name">'+b.name+'</div><div class="bean-tags">'+tags+'</div></div>'
+      +'<div class="bean-right">'
+      +'<div class="encore-num">'+b.encore+'</div>'
+      +'<div class="encore-lbl">엔코 추천</div>'
+      +'<div class="encore-mic">'+b.mic+'</div>'
+      +'<div class="temp-badges">'
+      +'<div class="tbadge"><span class="tbadge-lbl">실온</span><span class="tbadge-val" style="background:#FEF3E2;color:#EF9F27">'+b.실온+'</span></div>'
+      +'<div class="tbadge"><span class="tbadge-lbl">냉동</span><span class="tbadge-val" style="background:#E6F1FB;color:#378ADD">'+b.냉동+'</span></div>'
+      +'</div></div>'
+      +'<div class="chevron" id="cv'+i+'">&#9662;</div>'
+      +'</div>'
+      +'<div class="bean-body" id="bb'+i+'">'
+      +'<div class="gcomp-row">'
+      +'<div class="gcomp"><div class="gcomp-lbl">영상 기준</div><div class="gcomp-val">'+b.영상+'</div><div class="gcomp-sub">EK43/코만단테 기준</div></div>'
+      +'<div class="gcomp"><div class="gcomp-lbl">구매처 900마이크론 기준</div><div class="gcomp-val">'+b.구매처+'</div><div class="gcomp-sub">±1 범위서 조정</div></div>'
+      +'</div>'
+      +'<div class="temp-detail">'
+      +'<div class="temp-lbl">권장 물온도</div>'
+      +'<div class="temp-boxes">'
+      +'<div class="temp-box" style="background:#FEF3E2"><div class="temp-box-lbl" style="color:#BA7517">실온 원두</div><div class="temp-box-val" style="color:#633806">'+b.실온+'</div></div>'
+      +'<div class="temp-box" style="background:#E6F1FB"><div class="temp-box-lbl" style="color:#378ADD">냉동 원두</div><div class="temp-box-val" style="color:#042C53">'+b.냉동+'</div></div>'
+      +'</div>'
+      +'<div class="temp-note-txt">'+b.tempNote+'</div>'
+      +'</div>'
+      +'<div class="aging-box">'
+      +'<div class="aging-title">상온 에이징별 분쇄도 (구매처 기준) &nbsp; <span style="color:#EF9F27;font-size:10px;">Jimmy = 직접 경험</span></div>'
+      +agingRows
+      +'</div>'
+      +'<div class="bean-reason">'+b.reason+'</div>'
+      +'<div class="adj-note">'+b.adj+'</div>'
+      +'</div></div>';
+  }
+  document.getElementById('bean-list').innerHTML=html;
+}
+
+function toggleBean(i){
+  var b=document.getElementById('bb'+i);
+  var c=document.getElementById('cv'+i);
+  var isOpen=b.classList.contains('open');
+  b.classList.toggle('open',!isOpen);
+  c.classList.toggle('open',!isOpen);
+}
+
+function hotSteps(d,dr){
+  var iw=d*2,off=iw+d;
+  var p1=Math.round(d*2),p2=Math.round(d*9.3),p3=Math.round(d*13.3);
+  var ct=dr==='alpha'?'2:20':'2:30',ot=dr==='alpha'?'2:30':'2:40';
+  var isA=dr==='alpha';
+  var at='<span style="font-size:11px;background:#EEEDFE;color:#534AB7;border-radius:5px;padding:1px 6px;margin-left:4px;">Alpha</span>';
+  return {iw:iw,tw:iw+p3,off:off,steps:[
+    {tm:'0:00',c:'#EF9F27',action:'스위치 닫고 푸어링',sub:'저울: '+iw+'g까지'},
+    {tm:'0:30',c:'#1D9E75',action:'커피 '+d+'g 담기',sub:'저울: '+off+'g (영점 없이 그대로)'},
+    {tm:'1:00',c:'#EF9F27',action:'푸어링',scale:off+p1,sc:'#4ADE80',sub:'(+'+p1+'g)'},
+    {tm:'1:30\n→1:40',c:'#EF9F27',action:'스위치 열기'},
+    {tm:'1:40',c:'#EF9F27',action:'푸어링',scale:off+p2,sc:'#4ADE80',sub:'(+'+(p2-p1)+'g)'},
+    {tm:ct,c:isA?'#7F77DD':'#EF9F27',action:'스위치 닫고 푸어링'+(isA?at:''),scale:off+p3,sc:'#4ADE80',sub:'(+'+(p3-p2)+'g)'},
+    {tm:ot,c:isA?'#7F77DD':'#EF9F27',action:'스위치 열기'+(isA?at:'')},
+    {tm:'3:30\n~4:00',c:'#bbb',action:'추출 완료'}
+  ]};
+}
+
+function iceSteps(d,dr){
+  var iw=d*2,off=iw+d;
+  var p1=Math.round(d*2),p2=Math.round(d*6),p3=Math.round(d*8);
+  var ot=dr==='alpha'?'2:10':'2:15';
+  var isA=dr==='alpha';
+  var at='<span style="font-size:11px;background:#EEEDFE;color:#534AB7;border-radius:5px;padding:1px 6px;margin-left:4px;">Alpha</span>';
+  return {iw:iw,tw:iw+p3,off:off,steps:[
+    {tm:'0:00',c:'#378ADD',action:'스위치 닫고 푸어링',sub:'저울: '+iw+'g까지'},
+    {tm:'0:30',c:'#1D9E75',action:'커피 '+d+'g 담기',sub:'저울: '+off+'g (영점 없이 그대로)'},
+    {tm:'1:00',c:'#378ADD',action:'푸어링',scale:off+p1,sc:'#60A5FA',sub:'(+'+p1+'g)'},
+    {tm:'1:30\n→1:40',c:'#378ADD',action:'스위치 열기'},
+    {tm:'1:40',c:'#378ADD',action:'푸어링',scale:off+p2,sc:'#60A5FA',sub:'(+'+(p2-p1)+'g)'},
+    {tm:ot,c:isA?'#7F77DD':'#378ADD',action:'스위치 올리고 푸어링'+(isA?at:''),scale:off+p3,sc:'#60A5FA',sub:'(+'+(p3-p2)+'g)'},
+    {tm:'2:30',c:isA?'#7F77DD':'#378ADD',action:'스위치 내려주기'},
+    {tm:'3:15\n~3:30',c:'#bbb',action:'추출 완료'}
+  ]};
+}
+
+function grindInfo(mo,dr){
+  var b=mo==='hot'?{a:'22~24',b:'27~28'}:{a:'20~22',b:'25~26'};
+  if(dr==='alpha'){
+    var a1=parseInt(b.a)+2,a2=parseInt(b.a.split('~')[1])+2;
+    var b1=parseInt(b.b)+2,b2=parseInt(b.b.split('~')[1])+2;
+    return {a:a1+'~'+a2,b:b1+'~'+b2};
+  }
+  return b;
+}
+
+function render(){
+  var d=parseInt(S.dose),dr=S.dripper,mo=S.mode;
+  var data=mo==='hot'?hotSteps(d,dr):iceSteps(d,dr);
+  var gr=grindInfo(mo,dr);
+  var isHot=mo==='hot',isA=dr==='alpha';
+  var temp=isA?'91&#176;C':'92&#176;C';
+  var ratio=isHot?'1:15.3':'1:10';
+  var gcBg=isA?'#EEEDFE':isHot?'#FEF3E2':'#E6F1FB';
+  var totalBg=isHot?'#FEF3E2':'#E6F1FB';
+  var totalFg=isHot?'#633806':'#042C53';
+  var iceNote=!isHot?'<div style="font-size:13px;color:#378ADD;margin-bottom:10px;padding:10px 12px;background:#E6F1FB;border-radius:10px;border-left:3px solid #378ADD;">ICE는 HOT보다 2클릭 곱게 (1:10 비율 추출 효율 보정)</div>':'';
+
+  var stHtml='';
+  for(var i=0;i<data.steps.length;i++){
+    var s=data.steps[i];
+    var sc=s.scale?'<div style="margin-top:5px"><span class="scale-box" style="color:'+s.sc+'">'+s.scale+'g</span></div>':'';
+    var sb=s.sub?'<div class="step-sub">'+s.sub+'</div>':'';
+    stHtml+='<div class="step"><div class="step-left"><div class="step-time">'+s.tm+'</div><div class="step-dot" style="background:'+s.c+'"></div></div><div class="step-right"><div class="step-action">'+s.action+'</div>'+sc+sb+'</div></div>';
+  }
+
+  document.getElementById('recipe-area').innerHTML=
+    '<div class="info-cards">'
+    +'<div class="ic"><div class="ic-val">'+d+'g</div><div class="ic-lbl">원두</div></div>'
+    +'<div class="ic"><div class="ic-val">'+data.tw+'g</div><div class="ic-lbl">물</div></div>'
+    +'<div class="ic"><div class="ic-val">'+temp+'</div><div class="ic-lbl">온도</div></div>'
+    +'<div class="ic"><div class="ic-val">'+ratio+'</div><div class="ic-lbl">비율</div></div>'
+    +'</div>'
+    +'<div class="scale-note">저울 표시값 기준 &mdash; 커피 담은 뒤 영점 없이 진행.<br>원두 담으면 저울 <strong>'+data.off+'g</strong> &mdash; 이후 검은 박스가 목표값.</div>'
+    +'<div class="grind-card" style="background:'+gcBg+'">'
+    +'<div class="gcol"><div class="gc-lbl">영상 기준 엔코</div><div class="gc-val">약 '+gr.a+'</div></div>'
+    +'<div class="gcol"><div class="gc-lbl">구매처 기준 엔코</div><div class="gc-val">약 '+gr.b+'</div></div>'
+    +'</div>'
+    +iceNote
+    +'<div class="steps">'+stHtml+'</div>'
+    +'<div class="total-bar" style="background:'+totalBg+';color:'+totalFg+'">실제 물 '+data.tw+'g &middot; '+ratio+' &middot; '+temp+(isHot?'':' &middot; 얼음 별도')+'</div>';
+}
+
+function setDripper(v,btn){
+  S.dripper=v;
+  var tabs=document.querySelectorAll('.tab-row:first-of-type .tab');
+  for(var i=0;i<tabs.length;i++){
+    if(tabs[i].textContent==='Neo'||tabs[i].textContent==='Alpha') tabs[i].className='tab';
+  }
+  btn.className='tab '+(v==='neo'?'t-neo':'t-alpha');
+  render();
+}
+
+function setMode(v,btn){
+  S.mode=v;
+  var tabs=document.querySelectorAll('.tab-row:first-of-type .tab');
+  for(var i=0;i<tabs.length;i++){
+    if(tabs[i].textContent==='HOT'||tabs[i].textContent==='ICE') tabs[i].className='tab';
+  }
+  btn.className='tab '+(v==='hot'?'t-hot':'t-ice');
+  render();
+}
+
+function setDose(v,btn){
+  S.dose=v;
+  var tabs=document.querySelectorAll('#dose-row .tab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  render();
+}
+
+function showPage(p,btn){
+  var pages=document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  document.getElementById('page-'+p).classList.add('active');
+  var navBtns=document.querySelectorAll('.nav-btn');
+  for(var i=0;i<navBtns.length;i++) navBtns[i].className='nav-btn';
+  btn.className='nav-btn '+(p==='recipe'?'ar':p==='grind'?'ag':'ab');
+}
+
+render();
+renderBeans();
+</script>
+</body>
+</html>
